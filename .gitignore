@@ -10,10 +10,6 @@ env/
 # Jupyter Notebook
 .ipynb_checkpoints
 
-# Data Files (large files)
-*.csv
-*.xlsx
-*.xls
 
 # OS generated files
 .DS_Store

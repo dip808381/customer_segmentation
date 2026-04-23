@@ -1,0 +1,9 @@
+Segment,Prediction_Column,Train_Count,Train_Pct,Selected_N,Non_Zero_Preds,Max_Pred,Mean_Pred,Output_File
+High-Risk Declining Buyers,Pred_Rev_High_Risk_Declining_Buyers,2328,9.312,9312,9312,42.78,23.01,Top_High_Risk_Declining_Buyers.csv
+Lapsed High-Value Customers,Pred_Rev_Lapsed_High_Value_Customers,87,0.348,348,348,0.64,0.52,Top_Lapsed_High_Value_Customers.csv
+Lapsed Acquisition (One-Time Triers),Pred_Rev_Lapsed_Acquisition_One_Time_Triers,2934,11.736,11736,11736,34.29,17.91,Top_Lapsed_Acquisition_One_Time_Triers.csv
+Transaction Light Buyers,Pred_Rev_Transaction_Light_Buyers,106,0.424,424,424,0.41,0.29,Top_Transaction_Light_Buyers.csv
+Brand Loyalists,Pred_Rev_Brand_Loyalists,970,3.88,3880,3880,66.21,39.5,Top_Brand_Loyalists.csv
+Omnichannel Switchers,Pred_Rev_Omnichannel_Switchers,4928,19.712,19712,19712,33.64,23.47,Top_Omnichannel_Switchers.csv
+Category Entrants (Non-Brand),Pred_Rev_Category_Entrants_Non_Brand,8786,35.144,35144,0,0.0,0.0,Top_Category_Entrants_Non_Brand.csv
+Single-Unit Purchasers,Pred_Rev_Single_Unit_Purchasers,456,1.824,1824,1824,4.87,2.9,Top_Single_Unit_Purchasers.csv

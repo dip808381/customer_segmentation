@@ -1,0 +1,9 @@
+Stage,Channel_Stage,Conversion_Probability,Conv_Prob_Channel_Users,Total_at_Stage,Channel_Users,Converted,Rank
+Consideration,EmailConsideration,0.0,0.0,13642,7337,0,1
+Consideration,MobileAppConsideration,0.0,0.0,13642,7404,0,1
+Consideration,SMSConsideration,0.0,0.0,13642,7155,0,1
+Consideration,SocialConsideration,0.0,0.0,13642,7400,0,1
+Consideration,WebDisplayConsideration,0.0,0.0,13642,7284,0,1
+Consideration,TVConsideration,0.0,0.0,13642,7227,0,1
+Consideration,AudioConsideration,0.0,0.0,13642,7480,0,1
+Consideration,SearchConsideration,0.0,0.0,13642,7258,0,1

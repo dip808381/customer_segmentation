@@ -1,0 +1,11 @@
+Metric,Value
+AUC_ROC_Train,1.0
+AUC_ROC_Test,1.0
+AUC_ROC_CV_Mean,1.0
+AUC_ROC_CV_Std,0.0
+Precision,0.9977
+Recall,0.9977
+F1_Score,0.9977
+Total_Customers,16969.0
+Conversion_Rate,0.2606
+N_Features,80.0

@@ -1,0 +1,16 @@
+Sequence,Length,Model_Prob,Observed_Rate,Observed_N
+Search → TV → Email → SMS → MobileApp,5,0.47514382,,0
+Email → SMS,2,0.4670897,0.4857142857142857,35
+TV → Email → SMS → MobileApp,4,0.41932607,0.0,3
+Search → TV → Audio → Email → SMS → MobileApp → WebDisplay,7,0.41808033,,0
+TV → Email → SMS,3,0.40323913,0.25,4
+Email → Audio → SMS,3,0.37933853,0.5,8
+TV → Audio → Email → SMS → MobileApp → WebDisplay,6,0.36610115,,0
+TV → Audio → Email → SMS,4,0.3312361,0.42857142857142855,7
+SMS → WebDisplay,2,0.32794043,0.42857142857142855,42
+Search → Email → SMS → WebDisplay,4,0.32051903,,0
+TV → Email,2,0.3158802,0.38636363636363635,44
+Search → SMS → Email,3,0.30731508,0.4375,16
+Email → Audio,2,0.3026823,0.39655172413793105,58
+SMS → WebDisplay → Email,3,0.27349845,0.0,8
+TV → Audio → SMS → WebDisplay → Email,5,0.23924704,,0

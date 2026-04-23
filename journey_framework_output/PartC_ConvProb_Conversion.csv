@@ -1,0 +1,9 @@
+Stage,Channel_Stage,Conversion_Probability,Conv_Prob_Channel_Users,Total_at_Stage,Channel_Users,Converted,Rank
+Conversion,EmailConversion,0.4546,0.9829,4666,2158,2121,1
+Conversion,SMSConversion,0.4481,0.9873,4666,2118,2091,2
+Conversion,TVConversion,0.446,0.9858,4666,2111,2081,3
+Conversion,MobileAppConversion,0.4396,0.9828,4666,2087,2051,4
+Conversion,WebDisplayConversion,0.4261,0.9851,4666,2018,1988,5
+Conversion,SearchConversion,0.4252,0.991,4666,2002,1984,6
+Conversion,SocialConversion,0.4111,0.9856,4666,1946,1918,7
+Conversion,AudioConversion,0.4061,0.9803,4666,1933,1895,8

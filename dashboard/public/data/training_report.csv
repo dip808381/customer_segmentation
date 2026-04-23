@@ -1,0 +1,9 @@
+Segment,Status,Rows,Zero_Pct,Weight,Threshold,Has_Regressor,R2_Test,RMSE_Test,MAE_Test,AUC_Test
+High-Risk Declining Buyers,Trained,2328.0,90.7,3.0,0.5,True,0.4828,8.0384,1.7455,87.41
+Lapsed High-Value Customers,Trained,87.0,99.7,1.0,0.0,True,-0.0003,3.4619,0.3614,53.42
+Lapsed Acquisition (One-Time Triers),Trained,2934.0,88.6,3.0,0.5,True,0.5339,6.8271,1.758,90.07
+Transaction Light Buyers,Trained,106.0,99.6,1.0,0.0,True,-0.0007,1.353,0.155,49.85
+Brand Loyalists,Trained,970.0,96.1,5.0,0.6,True,0.2779,10.0801,1.7852,72.73
+Omnichannel Switchers,Trained,4928.0,80.4,3.0,0.6,True,0.5495,10.3703,3.4008,87.26
+Category Entrants (Non-Brand),Skipped,,,,,,N/A,,,N/A
+Single-Unit Purchasers,Trained,456.0,98.4,5.0,0.5,True,0.0996,0.9507,0.0972,63.2
