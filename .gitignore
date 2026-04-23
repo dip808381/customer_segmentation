@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+venv/
+env/
+.venv/
+
+# Jupyter Notebook
+.ipynb_checkpoints
+
+# Data Files (large files)
+*.csv
+*.xlsx
+*.xls
+
+# OS generated files
+.DS_Store
+Thumbs.db

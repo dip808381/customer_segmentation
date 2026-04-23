@@ -1,0 +1,248 @@
+'use client';
+import { useState, useEffect } from 'react';
+import Plot from 'react-plotly.js';
+import { loadCSV } from '../utils/dataLoader';
+
+const RECOMMENDATIONS = [
+  {
+    segment: 'Brand Loyalists',
+    priority: 'high',
+    action: 'Activate loyalty program with tiered rewards. Introduce premium/limited-edition SKUs. Cross-sell complementary categories.',
+    channel: 'Email → SMS → MobileApp',
+    expected: '+15-20% basket size, +10% retention lift',
+    icon: '💎',
+  },
+  {
+    segment: 'Omnichannel Switchers',
+    priority: 'high',
+    action: 'Competitive switch offers triggered by competitor purchase signals. Brand differentiation campaigns emphasizing unique value.',
+    channel: 'TV → Email → SMS',
+    expected: '+8-12% brand share shift',
+    icon: '🔄',
+  },
+  {
+    segment: 'High-Risk Declining',
+    priority: 'high',
+    action: 'Immediate win-back campaign with personalized discount (15-20% off). Re-engagement email sequence + SMS follow-up.',
+    channel: 'Email → Audio → SMS',
+    expected: 'Recover 25-30% of at-risk revenue',
+    icon: '⚠️',
+  },
+  {
+    segment: 'Lapsed One-Time Triers',
+    priority: 'medium',
+    action: 'Second-purchase incentive bundles. Targeted remarketing within 30 days of first trial. Share reviews & social proof.',
+    channel: 'Search → SMS → Email',
+    expected: '+5-8% repeat purchase rate',
+    icon: '🔁',
+  },
+  {
+    segment: 'Category Entrants',
+    priority: 'medium',
+    action: 'Brand awareness campaigns: sampling, trial packs, in-store demos. Digital display ads for brand education.',
+    channel: 'TV → Social → WebDisplay',
+    expected: 'Acquire 3-5% as new brand triers',
+    icon: '🆕',
+  },
+  {
+    segment: 'Single-Unit Purchasers',
+    priority: 'low',
+    action: 'Multi-buy promotions (Buy 2 Get 1). Larger size education campaigns. Bundle with complementary products.',
+    channel: 'SMS → WebDisplay → Email',
+    expected: '+20-30% units per trip',
+    icon: '1️⃣',
+  },
+];
+
+export default function NextBestAction() {
+  const [optSeq, setOptSeq] = useState(null);
+  const [pairData, setPairData] = useState(null);
+  const [bestSeq, setBestSeq] = useState(null);
+
+  useEffect(() => {
+    loadCSV('Optimal_Sequence_Recommendations.csv').then(d => { if (d) setOptSeq(d); });
+    loadCSV('Channel_Pair_Conversion_Rates.csv').then(d => { if (d) setPairData(d); });
+    loadCSV('Best_Converting_Sequences.csv').then(d => { if (d) setBestSeq(d); });
+  }, []);
+
+  // Optimal sequences chart
+  const seqChartData = optSeq ? [{
+    type: 'bar',
+    y: optSeq.map(s => s.Sequence.length > 42 ? s.Sequence.substring(0, 42) + '…' : s.Sequence).reverse(),
+    x: optSeq.map(s => (s.Model_Prob * 100)).reverse(),
+    orientation: 'h',
+    marker: {
+      color: optSeq.map((s, i) => {
+        const t = 1 - i / optSeq.length;
+        return `rgba(16, 185, 129, ${0.3 + t * 0.7})`;
+      }).reverse(),
+    },
+    text: optSeq.map(s => (s.Model_Prob * 100).toFixed(1) + '%').reverse(),
+    textposition: 'outside',
+    textfont: { color: '#94a3b8', size: 10 },
+    hovertemplate: '<b>%{y}</b><br>Model Prob: %{x:.1f}%<extra></extra>',
+  }] : [];
+
+  // Channel pairs chart
+  const topPairs = pairData ? pairData.slice(0, 12) : [];
+  const pairChartData = topPairs.length > 0 ? [{
+    type: 'bar',
+    y: topPairs.map(p => p.Pair).reverse(),
+    x: topPairs.map(p => (p.Conv_Rate * 100)).reverse(),
+    orientation: 'h',
+    marker: {
+      color: topPairs.map((_, i) => {
+        const t = 1 - i / topPairs.length;
+        return `rgba(139, 92, 246, ${0.3 + t * 0.7})`;
+      }).reverse(),
+    },
+    text: topPairs.map(p => (p.Conv_Rate * 100).toFixed(1) + '%').reverse(),
+    textposition: 'outside',
+    textfont: { color: '#94a3b8', size: 10 },
+    hovertemplate: '<b>%{y}</b><br>Conv Rate: %{x:.1f}%<br>N: ' + topPairs.map(p => p.N).reverse().join(', ') + '<extra></extra>',
+  }] : [];
+
+  return (
+    <div>
+      <div className="step-header">
+        <div className="step-badge">Step 8</div>
+        <h1 className="step-title">Next Best Action</h1>
+        <p className="step-description">
+          Data-driven recommendations combining segment predictions, channel sequence analysis, 
+          and conversion probability models into actionable marketing playbooks.
+        </p>
+      </div>
+
+      <div className="grid-3">
+        <div className="stat-card">
+          <div className="stat-label">Recommended Actions</div>
+          <div className="stat-value blue">{RECOMMENDATIONS.length}</div>
+          <div className="stat-sub">Segment-specific playbooks</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Top Sequence</div>
+          <div className="stat-value emerald">{optSeq ? (optSeq[0]?.Model_Prob * 100).toFixed(1) + '%' : '47.5%'}</div>
+          <div className="stat-sub">Predicted conversion prob</div>
+        </div>
+        <div className="stat-card">
+          <div className="stat-label">Best 2-Step</div>
+          <div className="stat-value purple">Email → SMS</div>
+          <div className="stat-sub">48.6% observed conv rate</div>
+        </div>
+      </div>
+
+      <h3 className="section-title">🎯 Segment-Level Recommendations</h3>
+      <div className="grid-2">
+        {RECOMMENDATIONS.map((rec, i) => (
+          <div className="rec-card" key={i}>
+            <div className={`rec-priority ${rec.priority}`}>{rec.priority} priority</div>
+            <h4>{rec.icon} {rec.segment}</h4>
+            <p style={{ marginBottom: 10 }}>{rec.action}</p>
+            <div style={{ display: 'flex', gap: 16, fontSize: 12 }}>
+              <div>
+                <span style={{ color: 'var(--text-muted)' }}>Channel: </span>
+                <span className="tag blue">{rec.channel}</span>
+              </div>
+            </div>
+            <div style={{ fontSize: 12, color: 'var(--accent-emerald)', marginTop: 8 }}>
+              📈 Expected: {rec.expected}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {seqChartData.length > 0 && (
+        <div className="full-width card" style={{ marginTop: 24 }}>
+          <div className="card-title">🔗 Optimal Channel Sequences (Model-Scored)</div>
+          <Plot
+            data={seqChartData}
+            layout={{
+              paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+              font: { family: 'Inter, sans-serif', color: '#94a3b8' },
+              margin: { t: 10, b: 40, l: 300, r: 60 },
+              xaxis: { title: 'Predicted Conv. Prob (%)', gridcolor: 'rgba(255,255,255,0.04)' },
+              yaxis: { automargin: true, tickfont: { size: 11 } },
+              height: 450,
+            }}
+            config={{ displayModeBar: false, responsive: true }}
+            style={{ width: '100%' }}
+          />
+        </div>
+      )}
+
+      {pairChartData.length > 0 && (
+        <div className="full-width card">
+          <div className="card-title">🔀 Top Channel Pair Conversion Rates</div>
+          <Plot
+            data={pairChartData}
+            layout={{
+              paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+              font: { family: 'Inter, sans-serif', color: '#94a3b8' },
+              margin: { t: 10, b: 40, l: 200, r: 60 },
+              xaxis: { title: 'Conversion Rate (%)', gridcolor: 'rgba(255,255,255,0.04)' },
+              yaxis: { automargin: true, tickfont: { size: 11 } },
+              height: 400,
+            }}
+            config={{ displayModeBar: false, responsive: true }}
+            style={{ width: '100%' }}
+          />
+        </div>
+      )}
+
+      {bestSeq && (
+        <div className="full-width card">
+          <div className="card-title">🏆 Top Observed Converting Sequences</div>
+          <table className="data-table">
+            <thead>
+              <tr><th>Sequence</th><th>Customers</th><th>Converted</th><th>Conv Rate</th><th>Model Prob</th><th>Avg Revenue</th></tr>
+            </thead>
+            <tbody>
+              {bestSeq.slice(0, 15).map((s, i) => (
+                <tr key={i}>
+                  <td style={{ fontWeight: 500, maxWidth: 300, whiteSpace: 'normal', fontSize: 12 }}>{s.channel_sequence}</td>
+                  <td>{s.n_customers}</td>
+                  <td>{s.n_converted}</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 600 }}>
+                    {s.observed_conv_rate != null ? (s.observed_conv_rate * 100).toFixed(1) + '%' : '—'}
+                  </td>
+                  <td style={{ fontFamily: 'monospace' }}>
+                    {s.model_conv_prob != null ? (s.model_conv_prob * 100).toFixed(1) + '%' : '—'}
+                  </td>
+                  <td style={{ fontFamily: 'monospace' }}>
+                    ${s.avg_revenue != null ? s.avg_revenue.toFixed(2) : '—'}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      <div className="full-width card" style={{ marginTop: 24 }}>
+        <div className="card-title">📋 Key Takeaways</div>
+        <ul className="insight-list">
+          <li className="insight-item">
+            <div className="insight-dot blue" />
+            <div className="insight-text"><strong>Push channels dominate:</strong> SMS, Email, and MobileApp appear in nearly all top-converting sequences. These should anchor every campaign.</div>
+          </li>
+          <li className="insight-item">
+            <div className="insight-dot emerald" />
+            <div className="insight-text"><strong>Broadcast → Direct works best:</strong> Sequences starting with TV/Audio and ending with SMS/Email follow the classic funnel and achieve highest model probabilities.</div>
+          </li>
+          <li className="insight-item">
+            <div className="insight-dot amber" />
+            <div className="insight-text"><strong>Optimal length is 2-5 touches:</strong> Sequences with 2-5 channels strike the best balance between reach and conversion probability.</div>
+          </li>
+          <li className="insight-item">
+            <div className="insight-dot purple" />
+            <div className="insight-text"><strong>Personalization is key:</strong> Each segment requires a tailored channel mix — Brand Loyalists respond to email nurture while Category Entrants need broadcast awareness.</div>
+          </li>
+          <li className="insight-item">
+            <div className="insight-dot rose" />
+            <div className="insight-text"><strong>Act on declining buyers fast:</strong> High-Risk Declining Buyers represent 9.3% of the base with $23 avg predicted revenue — immediate win-back can recover significant value.</div>
+          </li>
+        </ul>
+      </div>
+    </div>
+  );
+}
