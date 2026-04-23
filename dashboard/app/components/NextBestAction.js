@@ -58,11 +58,15 @@ export default function NextBestAction() {
   const [optSeq, setOptSeq] = useState(null);
   const [pairData, setPairData] = useState(null);
   const [bestSeq, setBestSeq] = useState(null);
+  const [featData, setFeatData] = useState(null);
+  const [recData, setRecData] = useState(null);
 
   useEffect(() => {
     loadCSV('Optimal_Sequence_Recommendations.csv').then(d => { if (d) setOptSeq(d); });
     loadCSV('Channel_Pair_Conversion_Rates.csv').then(d => { if (d) setPairData(d); });
     loadCSV('Best_Converting_Sequences.csv').then(d => { if (d) setBestSeq(d); });
+    loadCSV('Feature_Importance.csv').then(d => { if (d) setFeatData(d); });
+    loadCSV('NonConverted_Recommendations.csv').then(d => { if (d) setRecData(d); });
   }, []);
 
   // Optimal sequences chart
@@ -100,6 +104,25 @@ export default function NextBestAction() {
     textposition: 'outside',
     textfont: { color: '#94a3b8', size: 10 },
     hovertemplate: '<b>%{y}</b><br>Conv Rate: %{x:.1f}%<br>N: ' + topPairs.map(p => p.N).reverse().join(', ') + '<extra></extra>',
+  }] : [];
+
+  // Feature Importance chart
+  const topFeats = featData ? featData.slice(0, 15) : [];
+  const featChartData = topFeats.length > 0 ? [{
+    type: 'bar',
+    y: topFeats.map(f => f.Feature).reverse(),
+    x: topFeats.map(f => parseFloat(f.Pct)).reverse(),
+    orientation: 'h',
+    marker: {
+      color: topFeats.map((_, i) => {
+        const t = 1 - i / topFeats.length;
+        return `rgba(56, 189, 248, ${0.3 + t * 0.7})`;
+      }).reverse(),
+    },
+    text: topFeats.map(f => f.Pct + '%').reverse(),
+    textposition: 'outside',
+    textfont: { color: '#94a3b8', size: 10 },
+    hovertemplate: '<b>%{y}</b><br>Importance: %{x}%<extra></extra>',
   }] : [];
 
   return (
@@ -211,6 +234,48 @@ export default function NextBestAction() {
                   <td style={{ fontFamily: 'monospace' }}>
                     ${s.avg_revenue != null ? s.avg_revenue.toFixed(2) : '—'}
                   </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+
+      {featChartData.length > 0 && (
+        <div className="full-width card" style={{ marginTop: 24 }}>
+          <div className="card-title">🔍 Sequence Feature Importance</div>
+          <Plot
+            data={featChartData}
+            layout={{
+              paper_bgcolor: 'transparent', plot_bgcolor: 'transparent',
+              font: { family: 'Inter, sans-serif', color: '#94a3b8' },
+              margin: { t: 10, b: 40, l: 150, r: 60 },
+              xaxis: { title: 'Relative Importance (%)', gridcolor: 'rgba(255,255,255,0.04)' },
+              yaxis: { automargin: true, tickfont: { size: 11 } },
+              height: 450,
+            }}
+            config={{ displayModeBar: false, responsive: true }}
+            style={{ width: '100%' }}
+          />
+        </div>
+      )}
+
+      {recData && (
+        <div className="full-width card" style={{ marginTop: 24 }}>
+          <div className="card-title">🚀 Next Best Action (Per-Customer Recommendations)</div>
+          <table className="data-table">
+            <thead>
+              <tr><th>Customer ID</th><th>Current Journey</th><th>Recommended Next Channel</th><th>Current Prob</th><th>New Prob</th><th>Lift</th></tr>
+            </thead>
+            <tbody>
+              {recData.slice(0, 10).map((r, i) => (
+                <tr key={i}>
+                  <td style={{ fontFamily: 'monospace' }}>{r['Customer ID']}</td>
+                  <td style={{ fontSize: 12, maxWidth: 200, whiteSpace: 'normal', color: '#94a3b8' }}>{r.current_sequence}</td>
+                  <td><span className="tag blue">{r.recommended_next_channel}</span></td>
+                  <td style={{ fontFamily: 'monospace' }}>{(r.current_probability * 100).toFixed(2)}%</td>
+                  <td style={{ fontFamily: 'monospace', color: 'var(--accent-emerald)' }}>{(r.new_probability * 100).toFixed(2)}%</td>
+                  <td style={{ fontFamily: 'monospace', fontWeight: 600, color: 'var(--accent-emerald)' }}>+{(r.probability_lift * 100).toFixed(2)}%</td>
                 </tr>
               ))}
             </tbody>
