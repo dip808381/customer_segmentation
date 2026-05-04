@@ -1,9 +1,0 @@
-Channel,Awareness,Consideration,Conversion,Retention
-Email,—,EmailConsideration,EmailConversion,EmailRetention
-MobileApp,—,MobileAppConsideration,MobileAppConversion,MobileAppRetention
-SMS,—,SMSConsideration,SMSConversion,SMSRetention
-Social,—,SocialConsideration,SocialConversion,SocialRetention
-WebDisplay,—,WebDisplayConsideration,WebDisplayConversion,WebDisplayRetention
-TV,—,TVConsideration,TVConversion,TVRetention
-Audio,—,AudioConsideration,AudioConversion,AudioRetention
-Search,—,SearchConsideration,SearchConversion,SearchRetention

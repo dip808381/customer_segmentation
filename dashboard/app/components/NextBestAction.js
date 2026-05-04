@@ -61,6 +61,11 @@ export default function NextBestAction() {
   const [featData, setFeatData] = useState(null);
   const [recData, setRecData] = useState(null);
 
+  // Customer lookup state
+  const [lookupId, setLookupId] = useState('');
+  const [lookupResult, setLookupResult] = useState(null);
+  const [lookupError, setLookupError] = useState('');
+
   useEffect(() => {
     loadCSV('Optimal_Sequence_Recommendations.csv').then(d => { if (d) setOptSeq(d); });
     loadCSV('Channel_Pair_Conversion_Rates.csv').then(d => { if (d) setPairData(d); });
@@ -68,6 +73,45 @@ export default function NextBestAction() {
     loadCSV('Feature_Importance.csv').then(d => { if (d) setFeatData(d); });
     loadCSV('NonConverted_Recommendations.csv').then(d => { if (d) setRecData(d); });
   }, []);
+
+  // Customer lookup handler
+  const handleLookup = () => {
+    setLookupError('');
+    setLookupResult(null);
+    if (!lookupId.trim()) { setLookupError('Please enter a Customer ID.'); return; }
+    if (!recData) { setLookupError('Data is still loading. Please wait.'); return; }
+
+    const id = lookupId.trim();
+    const match = recData.find(r => String(r['Customer ID']) === id);
+    if (!match) {
+      setLookupError(`Customer ID "${id}" not found. This customer may have already converted. Try IDs like 10002, 10005, 10006.`);
+      return;
+    }
+
+    // Find best matching sequences for this customer's channels
+    const channels = match.current_sequence ? match.current_sequence.split(' → ') : [];
+    let matchingSeqs = [];
+    if (bestSeq) {
+      matchingSeqs = bestSeq
+        .filter(s => {
+          const seqChannels = s.channel_sequence ? s.channel_sequence.split(' → ') : [];
+          return channels.some(ch => seqChannels.includes(ch));
+        })
+        .slice(0, 5);
+    }
+
+    // Match to a segment recommendation
+    const segMatch = RECOMMENDATIONS.find(rec => {
+      const lc = (match.current_sequence || '').toLowerCase();
+      if (rec.segment === 'Brand Loyalists' && channels.includes('Email')) return true;
+      if (rec.segment === 'Category Entrants' && channels.includes('TV')) return true;
+      return false;
+    }) || RECOMMENDATIONS[0];
+
+    setLookupResult({ customer: match, channels, matchingSeqs, segMatch });
+  };
+
+  const handleKeyDown = (e) => { if (e.key === 'Enter') handleLookup(); };
 
   // Optimal sequences chart
   const seqChartData = optSeq ? [{
@@ -134,6 +178,117 @@ export default function NextBestAction() {
           Data-driven recommendations combining segment predictions, channel sequence analysis, 
           and conversion probability models into actionable marketing playbooks.
         </p>
+      </div>
+
+      {/* ── Customer Intelligence Lookup ── */}
+      <div className="lookup-section">
+        <div className="lookup-title">🔍 Customer Intelligence Lookup</div>
+        <div className="lookup-sub">Enter a Customer ID to view their current journey, recommended next channel, and predicted conversion lift.</div>
+        <div className="lookup-input-row">
+          <div className="lookup-field">
+            <label>Customer ID</label>
+            <input
+              type="text"
+              placeholder="e.g. 10002"
+              value={lookupId}
+              onChange={e => setLookupId(e.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+          </div>
+          <button className="lookup-btn" onClick={handleLookup} disabled={!recData}>
+            {!recData ? '⏳ Loading…' : '🔎 Lookup'}
+          </button>
+        </div>
+
+        {lookupError && <div className="lookup-error">⚠️ {lookupError}</div>}
+
+        {lookupResult && (
+          <div className="lookup-result">
+            <div className="lookup-result-header">
+              <div>
+                <div className="lookup-cust-id">Customer #{lookupResult.customer['Customer ID']}</div>
+                <div style={{ fontSize: 12, color: 'var(--text-muted)', marginTop: 4 }}>
+                  Journey length: {lookupResult.customer.current_length} touchpoints
+                </div>
+              </div>
+              <span className="lookup-segment-tag">
+                🎯 {lookupResult.segMatch.icon} {lookupResult.segMatch.segment}
+              </span>
+            </div>
+
+            <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--text-secondary)', marginBottom: 8, textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+              Current Journey → Recommended Next Channel
+            </div>
+            <div className="lookup-journey-flow">
+              {lookupResult.channels.map((ch, i) => (
+                <span key={i} style={{ display: 'contents' }}>
+                  {i > 0 && <span className="journey-arrow">→</span>}
+                  <span className="journey-channel">{ch}</span>
+                </span>
+              ))}
+              <span className="journey-arrow">→</span>
+              <span className="journey-channel recommended">
+                ✨ {lookupResult.customer.recommended_next_channel}
+              </span>
+            </div>
+
+            <div className="lookup-metrics">
+              <div className="lookup-metric">
+                <div className="lookup-metric-label">Current Probability</div>
+                <div className="lookup-metric-value blue">
+                  {(lookupResult.customer.current_probability * 100).toFixed(2)}%
+                </div>
+              </div>
+              <div className="lookup-metric">
+                <div className="lookup-metric-label">New Probability</div>
+                <div className="lookup-metric-value emerald">
+                  {(lookupResult.customer.new_probability * 100).toFixed(2)}%
+                </div>
+              </div>
+              <div className="lookup-metric">
+                <div className="lookup-metric-label">Predicted Lift</div>
+                <div className="lookup-metric-value amber">
+                  +{(lookupResult.customer.probability_lift * 100).toFixed(2)}%
+                </div>
+              </div>
+            </div>
+
+            {lookupResult.matchingSeqs.length > 0 && (
+              <div style={{ marginTop: 20 }}>
+                <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 10, color: 'var(--text-primary)' }}>
+                  🏆 Top Converting Sequences Using Similar Channels
+                </div>
+                <table className="data-table">
+                  <thead>
+                    <tr><th>Sequence</th><th>Conv Rate</th><th>Model Prob</th><th>Avg Revenue</th></tr>
+                  </thead>
+                  <tbody>
+                    {lookupResult.matchingSeqs.map((s, i) => (
+                      <tr key={i}>
+                        <td style={{ fontSize: 12, whiteSpace: 'normal', maxWidth: 250 }}>{s.channel_sequence}</td>
+                        <td style={{ fontFamily: 'monospace' }}>{s.observed_conv_rate != null ? (s.observed_conv_rate * 100).toFixed(1) + '%' : '—'}</td>
+                        <td style={{ fontFamily: 'monospace' }}>{s.model_conv_prob != null ? (s.model_conv_prob * 100).toFixed(1) + '%' : '—'}</td>
+                        <td style={{ fontFamily: 'monospace' }}>${s.avg_revenue != null ? s.avg_revenue.toFixed(2) : '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            <div style={{ marginTop: 16, padding: '12px 16px', background: 'rgba(16,185,129,0.08)', borderRadius: 8, border: '1px solid rgba(16,185,129,0.15)' }}>
+              <div style={{ fontSize: 13, fontWeight: 600, color: 'var(--accent-emerald)', marginBottom: 4 }}>
+                📋 Recommended Action — {lookupResult.segMatch.segment}
+              </div>
+              <div style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                {lookupResult.segMatch.action}
+              </div>
+              <div style={{ fontSize: 12, color: 'var(--accent-emerald)', marginTop: 6 }}>
+                📈 Expected: {lookupResult.segMatch.expected}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid-3">

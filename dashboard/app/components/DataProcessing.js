@@ -31,13 +31,13 @@ export default function DataProcessing() {
       pad: 20,
       thickness: 20,
       line: { color: 'rgba(255,255,255,0.1)', width: 1 },
-      label: ['Loyalty Cards\n(10K)', 'Crosswalk 1\nLCY↔Cust', 'Customer Hub\n(2.5K)', 'Crosswalk 2\nCookie↔Cust', 'Campaign Exp.\n(10K)', 'Store POS\n(10K)', 'Products\n(200)', 'Unified Customer\nProfile'],
+      label: ['Loyalty Cards\n(100K)', 'Crosswalk 1\nLCY↔Cust', 'Customer Hub\n(25K)', 'Crosswalk 2\nCookie↔Cust', 'Campaign Exp.\n(100K)', 'Store POS\n(100K)', 'Products\n(200)', 'Unified Customer\nProfile'],
       color: ['#3b82f6', '#475569', '#8b5cf6', '#475569', '#10b981', '#f59e0b', '#06b6d4', '#f43f5e'],
     },
     link: {
       source: [0, 1, 4, 3, 5, 6, 2],
       target: [1, 2, 3, 2, 2, 2, 7],
-      value: [10000, 2500, 10000, 3000, 10000, 200, 2500],
+      value: [100000, 25000, 100000, 30000, 100000, 200, 25000],
       color: ['rgba(59,130,246,0.15)', 'rgba(71,85,105,0.15)', 'rgba(16,185,129,0.15)', 'rgba(71,85,105,0.15)', 'rgba(245,158,11,0.15)', 'rgba(6,182,212,0.15)', 'rgba(139,92,246,0.15)'],
     },
   }];

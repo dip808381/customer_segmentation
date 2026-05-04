@@ -40,13 +40,13 @@ from openpyxl.utils import get_column_letter
 # ══════════════════════════════════════════════════════════════════════════════
 
 SEED             = 42
-N_CUSTOMERS      = 2_500   # unique customers
-N_LOYALTY_CARDS  = 2_200   # < customers → multiple customers can share a card (Many-to-One)
-N_COOKIES        = 3_000   # > customers → one customer may have multiple cookies (Many-to-One)
+N_CUSTOMERS      = 25_000  # unique customers
+N_LOYALTY_CARDS  = 22_000  # < customers → multiple customers can share a card (Many-to-One)
+N_COOKIES        = 30_000  # > customers → one customer may have multiple cookies (Many-to-One)
 N_PRODUCTS       = 200
-N_TRANSACTIONS   = 10_000
-N_POS            = 10_000  # mirrors transactions (one POS line per transaction)
-N_EXPOSURES      = 10_000
+N_TRANSACTIONS   = 100_000
+N_POS            = 100_000 # mirrors transactions (one POS line per transaction)
+N_EXPOSURES      = 100_000
 OUTPUT_FILE      = "Synthetic_Data_v2.xlsx"
 
 random.seed(SEED)
@@ -649,16 +649,16 @@ def main():
     df_xwalk_lcy    = gen_crosswalk_lcy(pools)
     df_xwalk_cookie = gen_crosswalk_cookie(pools)
 
-    print("▶ Generating Loyalty Card Data (10 000 rows) …")
+    print("▶ Generating Loyalty Card Data (100 000 rows) …")
     df_loyalty = gen_loyalty_card_data(pools)
 
-    print("▶ Generating Demographic Attributes (2 500 rows) …")
+    print("▶ Generating Demographic Attributes (25 000 rows) …")
     df_demo = gen_demographics(pools)
 
-    print("▶ Generating Store POS + Promotions (10 000 rows) …")
+    print("▶ Generating Store POS + Promotions (100 000 rows) …")
     df_pos = gen_store_pos(df_loyalty, pools)
 
-    print("▶ Generating Exposure to Campaign Data (10 000 rows) …")
+    print("▶ Generating Exposure to Campaign Data (100 000 rows) …")
     df_exp = gen_exposure(pools)
 
     df_products = pools["df_products"]
